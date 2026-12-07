@@ -36,7 +36,9 @@ expressed with recursive and empty (`ε`) productions.
 <action>           ::= <identifier> "<=" <signal>
 
 <transitions>      ::= ε | <transition> <transitions>
-<transition>       ::= <sensor-list> <verb> <trigger> <window-opt> "=>" <identifier>
+<transition>       ::= <signal-transition> | <timed-transition>
+<signal-transition>::= <sensor-list> <verb> <trigger> <window-opt> "=>" <identifier>
+<timed-transition> ::= "after" <integer> "ms" "=>" <identifier>
 <sensor-list>      ::= <identifier> | <identifier> "and" <sensor-list>
 <verb>             ::= "is" | "are"
 <trigger>          ::= <signal> | "pressed"
@@ -72,7 +74,7 @@ Whitespace and comments may appear between any two tokens, and whitespace is
 required between two adjacent words (`sensorbutton` is a single identifier).
 
 Keywords (`application`, `sensor`, `actuator`, `is`, `are`, `and`, `pressed`,
-`within`, `ms`) and the signals `HIGH` / `LOW` are reserved and cannot be used
+`within`, `after`, `ms`) and the signals `HIGH` / `LOW` are reserved and cannot be used
 as identifiers.
 
 ## Example
@@ -122,7 +124,11 @@ These rules are checked on the model after parsing, not by the grammar:
 - a sensor appears at most once in a transition;
 - `pressed` is used with a single sensor;
 - `within` requires at least two sensors and the `HIGH` signal;
-- the `within` duration is between `1` and `2147483647` ms.
+- the `within` duration and `after` delay are between `1` and `2147483647` ms.
+
+`after <integer> ms => <state>` leaves the current state after the elapsed
+duration. Its timer starts on entry to the source state and is checked
+non-blockingly on each loop iteration.
 
 `is` and `are` are interchangeable: their agreement with the number of sensors
 is not checked (`button_1 and button_2 is HIGH` is accepted).

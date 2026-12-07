@@ -15,17 +15,18 @@ import static org.junit.Assert.assertTrue;
 public class TimeTransitionGenerationTest {
 
     @Test
-    public void timedTransitionWaitsInItsSourceStateBeforeLeavingIt() {
+    public void timedTransitionLeavesItsSourceStateWithoutBlocking() {
         String wiring = generateLedPulse();
 
         String litCase = wiring.substring(wiring.indexOf("case lit:"));
         litCase = litCase.substring(0, litCase.indexOf("break;"));
 
         assertTrue(litCase.contains("digitalWrite(11,HIGH);"));
-        assertTrue(litCase.contains("delay(800);"));
+        assertTrue(litCase.contains("millis() - stateEnteredAt >= 800UL"));
+        assertTrue(!litCase.contains("delay("));
         assertTrue(litCase.contains("currentState = waiting;"));
-        assertTrue(litCase.indexOf("digitalWrite(11,HIGH);") < litCase.indexOf("delay(800);"));
-        assertTrue(litCase.indexOf("delay(800);") < litCase.indexOf("currentState = waiting;"));
+        assertTrue(litCase.indexOf("digitalWrite(11,HIGH);") < litCase.indexOf("millis() - stateEnteredAt"));
+        assertTrue(litCase.indexOf("stateEnteredAt = millis();") < litCase.indexOf("currentState = waiting;"));
     }
 
     @Test
@@ -37,6 +38,7 @@ public class TimeTransitionGenerationTest {
 
         assertTrue(waitingCase.contains("digitalWrite(11,LOW);"));
         assertTrue(!waitingCase.contains("delay("));
+        assertTrue(waitingCase.contains("stateEnteredAt = millis();"));
     }
 
     private String generateLedPulse() {

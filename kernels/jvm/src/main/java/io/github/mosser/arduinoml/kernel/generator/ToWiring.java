@@ -11,6 +11,7 @@ public class ToWiring extends Visitor<StringBuffer> {
 	enum PASS {ONE, TWO}
 
 	private boolean firstTransitionInState;
+	private boolean hasTimedTransitions;
 
 	public ToWiring() {
 		this.result = new StringBuffer();
@@ -40,6 +41,9 @@ public class ToWiring extends Visitor<StringBuffer> {
 		w("};\n");
 		if (app.getInitial() != null) {
 			w("STATE currentState = " + app.getInitial().getName()+";\n");
+		}
+		if (hasTimedTransitions) {
+			w("unsigned long stateEnteredAt = 0;\n");
 		}
 
 		for(Brick brick: app.getBricks()){
@@ -73,12 +77,15 @@ public class ToWiring extends Visitor<StringBuffer> {
 
 	private boolean validateConditions(App app) {
 		boolean hasCondition = false;
+		hasTimedTransitions = false;
 		for (State state : app.getStates()) {
 			for (Transition transition : state.getTransitions()) {
 				if (transition instanceof SignalTransition) {
 					SignalTransition signalTransition = (SignalTransition) transition;
 					signalTransition.validate();
 					hasCondition |= signalTransition.getCondition() != null;
+				} else if (transition instanceof TimeTransition) {
+					hasTimedTransitions = true;
 				}
 			}
 		}
@@ -205,6 +212,9 @@ public class ToWiring extends Visitor<StringBuffer> {
 			}
 			w(") {\n");
 
+			if (hasTimedTransitions) {
+				w("\t\t\t\tstateEnteredAt = millis();\n");
+			}
 			w("\t\t\t\tcurrentState = " + transition.getNext().getName() + ";\n");
 			w("\t\t\t}\n");
 			return;
@@ -220,8 +230,8 @@ public class ToWiring extends Visitor<StringBuffer> {
 			int delayInMS = transition.getDelay();
 			String branch = firstTransitionInState ? "if" : "else if";
 			firstTransitionInState = false;
-			w("\t\t\t" + branch + " (true) {\n");
-			w(String.format("\t\t\t\tdelay(%d);\n", delayInMS));
+			w(String.format("\t\t\t%s (millis() - stateEnteredAt >= %dUL) {\n", branch, delayInMS));
+			w("\t\t\t\tstateEnteredAt = millis();\n");
 			w("\t\t\t\tcurrentState = " + transition.getNext().getName() + ";\n");
 			w("\t\t\t}\n");
 			return;
