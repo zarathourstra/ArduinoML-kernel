@@ -27,6 +27,9 @@ public class Main {
             case "4":
                 myApp = multiStateAlarm();
                 break;
+            case "5":
+                myApp = temporalTransition();
+                break;
             default:
                 System.err.println("Unknown scenario: " + args[0]);
                 printUsage();
@@ -125,7 +128,26 @@ public class Main {
                 .build();
     }
 
+    // Extension - temporal transitions: pushing B1 switches LED1 on, and the
+    // LED switches off 800 ms later; the app then waits for another push
+    private static App temporalTransition() {
+        return application("temporal_transition")
+                .uses(sensor("b1", 9))
+                .uses(actuator("led1", 11))
+                .hasForState("waiting").initial()
+                    .setting("led1").toLow()
+                .endState()
+                .hasForState("lit")
+                    .setting("led1").toHigh()
+                .endState()
+                .beginTransitionTable()
+                    .from("waiting").when("b1").isPressed().goTo("lit")
+                    .from("lit").after(800).goTo("waiting")
+                .endTransitionTable()
+                .build();
+    }
+
     private static void printUsage() {
-        System.err.println("Usage: java Main <1|2|3|4>");
+        System.err.println("Usage: java Main <1|2|3|4|5>");
     }
 }

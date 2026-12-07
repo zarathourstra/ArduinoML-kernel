@@ -61,8 +61,8 @@ local Maven repository.
 
 ## 3. Generate one or all Arduino sketches
 
-[Main.java](embeddeds/java/src/main/java/Main.java) defines four apps. Run the
-root shell script with one scenario digit, or use `--all` to generate all four
+[Main.java](embeddeds/java/src/main/java/Main.java) defines five apps. Run the
+root shell script with one scenario digit, or use `--all` to generate all five
 sketches sequentially. The script installs the JVM kernel and packages the Java
 app using their POM paths, so you do not need to change directories:
 
@@ -79,6 +79,7 @@ The script writes sketches to `build/<scenario>/<scenario>.ino`:
 | `2` | Dual-check alarm | `build/dual_check_alarm/dual_check_alarm.ino` |
 | `3` | State-based alarm | `build/state_based_alarm/state_based_alarm.ino` |
 | `4` | Multi-state alarm | `build/multi_state_alarm/multi_state_alarm.ino` |
+| `5` | Temporal transition (extension) | `build/temporal_transition/temporal_transition.ino` |
 
 ## 5. Deploy to the Arduino Uno
 
@@ -108,14 +109,17 @@ input pin to GND. The generated inputs use `pinMode(INPUT)`.
 - Scenario 3: button on pin 9, LED and resistor on pin 12.
 - Scenario 4: button on pin 9, LED and resistor on pin 11, active buzzer on
   pin 12.
+- Scenario 5: button B1 on pin 9, LED1 and resistor on pin 11. A push switches
+  the LED on; it switches off on its own 800 ms later. The wait uses a blocking
+  `delay()`, so a push made while the LED is on is ignored.
 
 The level-based scenarios debounce for 200 ms. `isPressed()` scenarios also
 detect a debounced press edge.
 
 ## Changing the Java example
 
-The four scenario definitions are in [Main.java](embeddeds/java/src/main/java/Main.java).
-Edit the relevant app builder, then rerun `bash generate.sh <1|2|3|4>` or
+The five scenario definitions are in [Main.java](embeddeds/java/src/main/java/Main.java).
+Edit the relevant app builder, then rerun `bash generate.sh <1|2|3|4|5>` or
 `bash generate.sh --all`.
 
 ## Troubleshooting
