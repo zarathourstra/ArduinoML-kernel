@@ -5,7 +5,8 @@ set -eu
 cd "$(dirname "$0")"
 
 usage() {
-    printf 'Usage: bash generate.sh [--external] <1|2|3|4|--all>\n' >&2
+    printf 'Usage: bash generate.sh [--external] <1|2|3|4|5|--all>\n' >&2
+    printf '  5           temporal transition extension (embedded Java DSL only)\n' >&2
     printf '  default     embedded Java DSL  -> build/<scenario>/<scenario>.ino\n' >&2
     printf '  --external  ANTLR external DSL -> build/external/<scenario>/<scenario>.ino\n' >&2
 }
@@ -25,8 +26,19 @@ case "$1" in
     1|2|3|4)
         scenarios="$1"
         ;;
+    5)
+        if [ "$implementation" = "external" ]; then
+            printf 'Scenario 5 (temporal transition) is not supported by the external DSL yet\n' >&2
+            exit 2
+        fi
+        scenarios="5"
+        ;;
     --all)
-        scenarios="1 2 3 4"
+        if [ "$implementation" = "external" ]; then
+            scenarios="1 2 3 4"
+        else
+            scenarios="1 2 3 4 5"
+        fi
         ;;
     *)
         printf 'Unknown scenario: %s\n' "$1" >&2
@@ -48,6 +60,7 @@ for scenario in $scenarios; do
         2) name="dual_check_alarm" ;;
         3) name="state_based_alarm" ;;
         4) name="multi_state_alarm" ;;
+        5) name="temporal_transition" ;;
     esac
 
     printf 'Generating scenario %s (%s): %s\n' "$scenario" "$implementation" "$name"
