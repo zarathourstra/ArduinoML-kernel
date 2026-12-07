@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 
 usage() {
     printf 'Usage: bash generate.sh [--external] <1|2|3|4|5|--all>\n' >&2
-    printf '  5           temporal transition extension (embedded Java DSL only)\n' >&2
+    printf '  5           temporal transition extension\n' >&2
     printf '  default     embedded Java DSL  -> build/<scenario>/<scenario>.ino\n' >&2
     printf '  --external  ANTLR external DSL -> build/external/<scenario>/<scenario>.ino\n' >&2
 }
@@ -23,22 +23,11 @@ if [ "$#" -ne 1 ]; then
 fi
 
 case "$1" in
-    1|2|3|4)
+    1|2|3|4|5)
         scenarios="$1"
         ;;
-    5)
-        if [ "$implementation" = "external" ]; then
-            printf 'Scenario 5 (temporal transition) is not supported by the external DSL yet\n' >&2
-            exit 2
-        fi
-        scenarios="5"
-        ;;
     --all)
-        if [ "$implementation" = "external" ]; then
-            scenarios="1 2 3 4"
-        else
-            scenarios="1 2 3 4 5"
-        fi
+        scenarios="1 2 3 4 5"
         ;;
     *)
         printf 'Unknown scenario: %s\n' "$1" >&2

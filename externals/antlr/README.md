@@ -26,7 +26,7 @@ We consider here that the current directory is the `antlr` directory.
     * `mvn exec:java -Dexec.args="src/main/resources/red_button.arduinoml"`
     * `mvn exec:java -Dexec.args="src/main/resources/scenarios/simple_alarm.arduinoml out/simple_alarm.ino"`
 
-From the repository root, `bash generate.sh --external --all` generates the four basic scenarios
+From the repository root, `bash generate.sh --external --all` generates the five scenarios
 into `build/external/<scenario>/<scenario>.ino`. They are identical to the sketches produced by the
 embedded Java DSL (`bash generate.sh --all`), since both implementations share the JVM kernel and its generator.
 
@@ -40,6 +40,7 @@ brick       ::= ("sensor" | "actuator") IDENTIFIER ":" INTEGER
 state       ::= ["->"] IDENTIFIER "{" action* transition* "}"
 action      ::= IDENTIFIER "<=" SIGNAL
 transition  ::= sensors ("is" | "are") trigger [window] "=>" IDENTIFIER
+              | "after" INTEGER "ms" "=>" IDENTIFIER
 sensors     ::= IDENTIFIER ("and" IDENTIFIER)*
 trigger     ::= SIGNAL | "pressed"
 window      ::= "within" INTEGER "ms"
@@ -59,6 +60,8 @@ comment     ::= "#" <any character up to the end of the line>
     goes from `LOW` to `HIGH`. Holding the button does not fire it again.
   * `a and b are HIGH` requires every listed sensor to match. Adding `within 300 ms` also requires the
     debounced rising edges of the sensors to be at most 300 ms old, i.e. a simultaneous push.
+  * `after 800 ms => waiting` leaves the source state after its timer expires. The timer begins on
+    state entry and is evaluated with `millis()` without blocking the loop.
 
 ### Validation
 
@@ -76,7 +79,7 @@ problems are reported with their line and column:
 
 ### Basic scenarios
 
-The four scenarios of the lab are in `src/main/resources/scenarios`, and `ScenariosTest` checks them:
+The five scenarios are in `src/main/resources/scenarios`, and `ScenariosTest` checks them:
 
 | File | Scenario |
 |---|---|
@@ -84,6 +87,7 @@ The four scenarios of the lab are in `src/main/resources/scenarios`, and `Scenar
 | `dual_check_alarm.arduinoml` | 2. Dual-check alarm |
 | `state_based_alarm.arduinoml` | 3. State-based alarm |
 | `multi_state_alarm.arduinoml` | 4. Multi-state alarm |
+| `temporal_transition.arduinoml` | 5. Turn an LED off after a timed interval |
 
 For example, the dual-check alarm:
 

@@ -3,6 +3,7 @@ package io.github.mosser.arduinoml.externals.antlr;
 import io.github.mosser.arduinoml.kernel.App;
 import io.github.mosser.arduinoml.kernel.behavioral.SignalTransition;
 import io.github.mosser.arduinoml.kernel.behavioral.State;
+import io.github.mosser.arduinoml.kernel.behavioral.TimeTransition;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.misc.ParseCancellationException;
 import org.junit.Test;
@@ -72,6 +73,20 @@ public class ScenariosTest {
         assertTrue(code.contains("STATE currentState = ready;"));
     }
 
+    @Test
+    public void temporalTransitionTurnsLedOffAfterDelay() throws IOException {
+        App app = model("temporal_transition");
+        State lit = state(app, "lit");
+        assertEquals(1, lit.getTransitions().size());
+        TimeTransition timeout = (TimeTransition) lit.getTransition();
+        assertEquals(800, timeout.getDelay());
+        assertEquals("waiting", timeout.getNext().getName());
+
+        String code = compile("temporal_transition");
+        assertTrue(code.contains("if (millis() - stateEnteredAt >= 800UL) {"));
+        assertTrue(!code.contains("delay("));
+    }
+
     /* ---------------- Syntax and validation errors ---------------- */
 
     @Test(expected = ParseCancellationException.class)
@@ -112,6 +127,8 @@ public class ScenariosTest {
         assertRejected("application a sensor b: 99999999999 -> s { }", "pin 99999999999 is not a usable digital pin");
         assertRejected("application a sensor b: 9 sensor c: 10 -> s { b and c are HIGH within 99999999999 ms => s }",
                 "the simultaneity window must be between 1 and");
+        assertRejected("application a sensor b: 9 -> s { after 99999999999 ms => s }",
+                "the transition delay must be between 1 and");
     }
 
     @Test
@@ -131,6 +148,12 @@ public class ScenariosTest {
     public void pressedOnlyAppliesToOneSensor() {
         assertRejected("application a sensor b: 9 sensor c: 10 -> s { b and c are pressed => s }",
                 "'pressed' only applies to a single sensor");
+    }
+
+    @Test
+    public void timedTransitionRequiresPositiveDelay() {
+        assertRejected("application a sensor b: 9 -> s { after 0 ms => s }",
+                "the transition delay must be between 1 and");
     }
 
     /* ---------------- Helpers ---------------- */

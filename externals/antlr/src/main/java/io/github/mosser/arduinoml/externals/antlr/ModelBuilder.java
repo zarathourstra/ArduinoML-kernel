@@ -7,6 +7,8 @@ import io.github.mosser.arduinoml.kernel.behavioral.Action;
 import io.github.mosser.arduinoml.kernel.behavioral.Condition;
 import io.github.mosser.arduinoml.kernel.behavioral.SignalTransition;
 import io.github.mosser.arduinoml.kernel.behavioral.State;
+import io.github.mosser.arduinoml.kernel.behavioral.TimeTransition;
+import io.github.mosser.arduinoml.kernel.behavioral.Transition;
 import io.github.mosser.arduinoml.kernel.structural.Actuator;
 import io.github.mosser.arduinoml.kernel.structural.Brick;
 import io.github.mosser.arduinoml.kernel.structural.SIGNAL;
@@ -67,9 +69,9 @@ public class ModelBuilder extends ArduinomlBaseListener {
     private static class Binding {
         final State from;
         final Token to;
-        final SignalTransition transition;
+        final Transition transition;
 
-        Binding(State from, Token to, SignalTransition transition) {
+        Binding(State from, Token to, Transition transition) {
             this.from = from;
             this.to = to;
             this.transition = transition;
@@ -195,7 +197,7 @@ public class ModelBuilder extends ArduinomlBaseListener {
     }
 
     @Override
-    public void enterTransition(ArduinomlParser.TransitionContext ctx) {
+    public void enterSignalTransition(ArduinomlParser.SignalTransitionContext ctx) {
         SignalTransition transition = new SignalTransition();
         List<TerminalNode> sensorNames = ctx.sensorList().IDENTIFIER();
         addSensors(transition, sensorNames);
@@ -215,6 +217,18 @@ public class ModelBuilder extends ArduinomlBaseListener {
             addSimultaneityWindow(transition, sensorNames.size(), ctx.window().duration);
         }
 
+        bindings.add(new Binding(currentState, ctx.next, transition));
+    }
+
+    @Override
+    public void enterTimedTransition(ArduinomlParser.TimedTransitionContext ctx) {
+        TimeTransition transition = new TimeTransition();
+        Integer millis = parseInteger(ctx.duration);
+        if (millis == null || millis == 0) {
+            error(ctx.duration, "the transition delay must be between 1 and " + Integer.MAX_VALUE + " ms");
+        } else {
+            transition.setDelay(millis);
+        }
         bindings.add(new Binding(currentState, ctx.next, transition));
     }
 

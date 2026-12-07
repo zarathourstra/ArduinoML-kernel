@@ -1,0 +1,16 @@
+# Scenario 5 - Turn an LED off after a timed interval
+# A press turns the LED on; after 800 ms the system returns to waiting.
+application temporal_transition
+
+sensor   b1:   9
+actuator led1: 11
+
+-> waiting {
+    led1 <= LOW
+    b1 is pressed => lit
+}
+
+lit {
+    led1 <= HIGH
+    after 800 ms => waiting
+}

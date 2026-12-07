@@ -15,8 +15,10 @@ azrael:java mosser$ mvn -q exec:java -Dexec.args=3
 ```
 
 `Main` requires one scenario argument: `1` for the simple alarm, `2` for the
-dual-check alarm, `3` for the state-based alarm, or `4` for the multi-state
-alarm. From the repository root, run:
+dual-check alarm, `3` for the state-based alarm, `4` for the multi-state
+alarm, or `5` for the temporal transition. The fifth scenario uses
+`.after(800)` to return from the lit state without blocking sensor processing.
+From the repository root, run:
 
 ```sh
 bash generate.sh --all
